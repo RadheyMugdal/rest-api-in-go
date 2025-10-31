@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/radheymugdal/rest-api-in-go/internal/config"
+	"github.com/radheymugdal/rest-api-in-go/internal/http/handlers/student"
 )
 
 func main() {
@@ -23,9 +24,7 @@ func main() {
 
 	// setup router
 	router := http.NewServeMux()
-	router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("Welcome to students api"))
-	})
+	router.HandleFunc("POST /api/student", student.New())
 	// setup server
 	server := http.Server{
 		Addr:    cfg.HttpServer.Address,
