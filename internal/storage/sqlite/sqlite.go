@@ -138,3 +138,12 @@ func (s *Sqlite) UpdateStudent(id int64, student types.UpdateStudent) (types.Stu
 
 	return updated, nil
 }
+
+func (s *Sqlite) DeleteStudent(id int64) (error error) {
+	_, err := s.Db.Exec("DELETE FROM students WHERE id=?", id)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}

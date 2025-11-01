@@ -7,4 +7,5 @@ type Storage interface {
 	GetStudentById(id int64) (types.Student, error)
 	GetAllStudents() ([]types.Student, error)
 	UpdateStudent(id int64, student types.UpdateStudent) (types.Student, error)
+	DeleteStudent(id int64) (error error)
 }

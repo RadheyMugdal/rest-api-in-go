@@ -86,11 +86,13 @@ func GetAll(storage storage.Storage) http.HandlerFunc {
 func Update(storage storage.Storage) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var student types.UpdateStudent
+
 		id := r.PathValue("id")
 		slog.Info("updating student", slog.String("id", id))
 		IntId, err := strconv.ParseInt(id, 10, 64)
 		if err != nil {
 			response.WriteJson(w, http.StatusBadRequest, response.GeneralError(err))
+			return
 		}
 		err = json.NewDecoder(r.Body).Decode(&student)
 		if errors.Is(err, io.EOF) {
@@ -118,5 +120,25 @@ func Update(storage storage.Storage) http.HandlerFunc {
 		}
 
 		response.WriteJson(w, http.StatusOK, result)
+	}
+}
+
+func Delete(s storage.Storage) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		intId, err := strconv.ParseInt(id, 10, 64)
+		if err != nil {
+			response.WriteJson(w, http.StatusBadRequest, response.GeneralError(err))
+			return
+		}
+		slog.Info(fmt.Sprintf("Deleting student with id:%s", id))
+		err = s.DeleteStudent(intId)
+		if err != nil {
+			response.WriteJson(w, http.StatusInternalServerError, response.GeneralError(err))
+			return
+		}
+
+		response.WriteJson(w, http.StatusOK, map[string]string{"Status": "ok", "message": fmt.Sprintf("student with student id %s deleted succesfully", id)})
+
 	}
 }
