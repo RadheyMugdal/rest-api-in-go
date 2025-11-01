@@ -3,6 +3,7 @@ package sqlite
 import (
 	"database/sql"
 	"fmt"
+	"strings"
 
 	_ "github.com/mattn/go-sqlite3" // this is need for just initialization it is used behind the scene
 	"github.com/radheymugdal/rest-api-in-go/internal/config"
@@ -98,4 +99,42 @@ func (s *Sqlite) GetAllStudents() ([]types.Student, error) {
 
 	return students, nil
 
+}
+
+func (s *Sqlite) UpdateStudent(id int64, student types.UpdateStudent) (types.Student, error) {
+	query := "UPDATE students SET "
+
+	args := []interface{}{}
+	parts := []string{}
+
+	if student.Name != nil {
+		parts = append(parts, "name = ?")
+		args = append(args, *student.Name)
+	}
+	if student.Email != nil {
+		parts = append(parts, "email = ?")
+		args = append(args, *student.Email)
+	}
+	if student.Age != nil {
+		parts = append(parts, "age = ?")
+		args = append(args, *student.Age)
+	}
+	// No data to update
+	if len(parts) == 0 {
+		return types.Student{}, fmt.Errorf("no feilds provided to update")
+	}
+	query += strings.Join(parts, ", ") + " WHERE id=?"
+	args = append(args, id)
+	_, err := s.Db.Exec(query, args...)
+	if err != nil {
+		return types.Student{}, err
+	}
+	var updated types.Student
+	row := s.Db.QueryRow("SELECT id, name, email, age FROM students WHERE id = ?", id)
+	err = row.Scan(&updated.Id, &updated.Name, &updated.Email, &updated.Age)
+	if err != nil {
+		return types.Student{}, err
+	}
+
+	return updated, nil
 }

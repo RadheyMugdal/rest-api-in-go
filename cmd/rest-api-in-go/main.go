@@ -32,6 +32,7 @@ func main() {
 	router.HandleFunc("POST /api/student", student.New(storage))
 	router.HandleFunc("GET /api/students/{id}", student.GetById(storage))
 	router.HandleFunc("GET /api/students", student.GetAll(storage))
+	router.HandleFunc("PATCH /api/student/{id}", student.Update(storage))
 	// setup server
 	server := http.Server{
 		Addr:    cfg.HttpServer.Address,
