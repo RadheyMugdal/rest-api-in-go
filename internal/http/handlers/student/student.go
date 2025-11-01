@@ -9,11 +9,12 @@ import (
 	"net/http"
 
 	"github.com/go-playground/validator/v10"
+	"github.com/radheymugdal/rest-api-in-go/internal/storage"
 	"github.com/radheymugdal/rest-api-in-go/internal/types"
 	"github.com/radheymugdal/rest-api-in-go/internal/utils/response"
 )
-	 
-func New() http.HandlerFunc {
+
+func New(storage storage.Storage) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var student types.Student
 		err := json.NewDecoder(r.Body).Decode(&student)
@@ -36,7 +37,14 @@ func New() http.HandlerFunc {
 			response.WriteJson(w, http.StatusBadRequest, response.ValidationError(validateErrs))
 			return
 		}
-		response.WriteJson(w, http.StatusCreated, map[string]string{"success": "Ok"})
+		lastId, err := storage.CreateStudent(student.Name, student.Email, student.Age)
+		if err != nil {
+			response.WriteJson(w, http.StatusInternalServerError, err)
+			return
+		}
+		slog.Info("user created succesfully", slog.String("userId", fmt.Sprint(lastId)))
+
+		response.WriteJson(w, http.StatusCreated, map[string]string{"success": "Ok", "id": fmt.Sprint(lastId)})
 
 	}
 }
